@@ -112,3 +112,27 @@ def send_bark_notification(title: str, markdown_body: str, group: str = "LynkCo�
     )
     resp.raise_for_status()
     return resp.json()
+
+
+SERVERCHAN_DEFAULT_API = "https://sctapi.ftqq.com"
+
+
+def send_serverchan_notification(title: str, markdown_body: str,
+                                 send_key: str = None) -> dict:
+    """
+    通过 Server酱(Turbo) 把消息推送到微信。send_key 不传则读取环境变量
+    LYNKCO_SERVERCHAN_SENDKEY，未配置时返回 {"skipped": True} 且不抛异常。
+    SendKey 获取：https://sct.ftqq.com 微信扫码登录后复制。
+    """
+    send_key = (send_key or os.environ.get("LYNKCO_SERVERCHAN_SENDKEY", "").strip())
+    if not send_key:
+        print("[提示] 未配置 LYNKCO_SERVERCHAN_SENDKEY，跳过 Server酱 推送。")
+        return {"skipped": True}
+
+    resp = requests.post(
+        f"{SERVERCHAN_DEFAULT_API}/{send_key}.send",
+        data={"title": title, "desp": markdown_body},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    return resp.json()
